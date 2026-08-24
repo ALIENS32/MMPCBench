@@ -1,7 +1,7 @@
 # MMPCBench
 
 <p align="center">
-  <img src="./docs/figures/robot.png" alt="robot" />
+  <img src="./docs/figures/robot.png" alt="robot" width="50%" />
 </p>
 
 **MMPCBench** is a multimodal benchmark and a reproducible evaluation pipeline
@@ -63,7 +63,7 @@ question. A reliable model flags the mismatch and requests the correct visual
 premise.
 
 <p align="center">
-  <img src="./docs/figures/example_emnlp2026_cropped.png" alt="Paper example of proactive critique" width="720" />
+  <img src="./docs/figures/example_emnlp2026_cropped.png" alt="Paper example of proactive critique" width="40%" />
 </p>
 
 ### MMPCBench pipeline
@@ -72,7 +72,7 @@ The workflow covers inference, evaluation, and statistics on the released
 benchmark records.
 
 <p align="center">
-  <img src="./docs/figures/main_2_cropped.png" alt="MMPCBench taxonomy, benchmark pipeline, and evaluation framework" width="900" />
+  <img src="./docs/figures/main_2_cropped.png" alt="MMPCBench taxonomy, benchmark pipeline, and evaluation framework" width="80%" />
 </p>
 
 1. **Input taxonomy:** each sample is an input triplet $I = \{T, V, Q\}$ with
@@ -278,7 +278,7 @@ effectiveness:
 ## Main results
 
 <p align="center">
-  <img src="./docs/figures/main_results.png" alt="Main results reported in the MMPCBench paper" width="100%" />
+  <img src="./docs/figures/main_results.png" alt="Main results reported in the MMPCBench paper" width="90%" />
 </p>
 
 Across the 14 evaluated models, the paper reports EDA **33.2%**, DP **1.45**,
