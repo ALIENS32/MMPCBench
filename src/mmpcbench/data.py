@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import DEFAULT_SUBTYPES
+from .paths import benchmark_root
 
 
 def load_jsonl(path: str | Path) -> list[dict[str, Any]]:
@@ -29,7 +30,7 @@ def load_jsonl(path: str | Path) -> list[dict[str, Any]]:
 
 def benchmark_file(data_root: str | Path, subtype: str) -> Path:
     """Return the canonical local JSONL path for one subtype."""
-    return Path(data_root) / "benchmark" / subtype / f"benchmark_{subtype}.jsonl"
+    return benchmark_root(data_root) / subtype / f"benchmark_{subtype}.jsonl"
 
 
 def download_benchmark(config: dict[str, Any], *, overwrite: bool = False) -> None:
@@ -40,13 +41,13 @@ def download_benchmark(config: dict[str, Any], *, overwrite: bool = False) -> No
     repo_id = dataset_config.get("repo_id", "ALIENS232/MM-Premise-Critique")
     split = dataset_config.get("split", "train")
     data_root = Path(config["data_root"])
-    benchmark_root = data_root / "benchmark"
-    if overwrite and benchmark_root.exists():
-        shutil.rmtree(benchmark_root)
-    benchmark_root.mkdir(parents=True, exist_ok=True)
+    benchmark_dir = benchmark_root(data_root)
+    if overwrite and benchmark_dir.exists():
+        shutil.rmtree(benchmark_dir)
+    benchmark_dir.mkdir(parents=True, exist_ok=True)
 
     for subtype in config.get("SUBTYPE_NAME_LIST", DEFAULT_SUBTYPES):
-        subtype_dir = benchmark_root / subtype
+        subtype_dir = benchmark_dir / subtype
         image_dir = subtype_dir / "images"
         output_file = benchmark_file(data_root, subtype)
         if output_file.exists() and not overwrite:

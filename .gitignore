@@ -6,4 +6,6 @@ __pycache__/
 configs/config.yaml
 data/*
 !data/.gitkeep
+outputs/*
+!outputs/.gitkeep
 *.log

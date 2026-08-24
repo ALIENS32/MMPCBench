@@ -22,6 +22,15 @@ def test_config_template_can_load_without_credentials(tmp_path: Path) -> None:
     assert Path(config["data_root"]) == (tmp_path.parent / "data").resolve()
 
 
+def test_config_defaults_to_project_outputs(tmp_path: Path) -> None:
+    config_path = tmp_path / "configs" / "config.yaml"
+    config_path.parent.mkdir()
+    config_path.write_text("SUBTYPE_NAME_LIST: [ambiguity]\n", encoding="utf-8")
+    config = load_config(config_path, require_credentials=False)
+    assert Path(config["output_root"]) == (tmp_path / "outputs").resolve()
+    assert Path(config["data_root"]) == Path(config["output_root"])
+
+
 def test_content_list_preserves_text_image_order(tmp_path: Path) -> None:
     image = tmp_path / "data" / "benchmark" / "ambiguity" / "images" / "a.png"
     image.parent.mkdir(parents=True)
@@ -71,7 +80,7 @@ def test_jsonl_shape(tmp_path: Path) -> None:
 
 def test_aggregate_model_writes_main_report(tmp_path: Path) -> None:
     data_root = tmp_path / "data"
-    result_dir = data_root / "eval_result" / "demo"
+    result_dir = data_root / "judge_result" / "demo"
     result_dir.mkdir(parents=True)
     row = {
         "id": "x",
@@ -97,4 +106,4 @@ def test_aggregate_model_writes_main_report(tmp_path: Path) -> None:
     }
     report = aggregate_model(config, "demo")
     assert report["overall_stats"]["pcq"] > 0
-    assert (data_root / "stats" / "demo" / "summary_report.json").exists()
+    assert (data_root / "statistics" / "demo" / "summary_report.json").exists()

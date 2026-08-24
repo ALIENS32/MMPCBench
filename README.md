@@ -32,12 +32,24 @@ or `reasoning` fields.
 
 ## Outputs
 
-All generated files are written below the configured data directory:
+All generated files are written below the configured output directory (by
+default, the repository root's `outputs/`):
+
+```text
+outputs/
+├── benchmark/<subtype>/
+├── inference/<model>/<subtype>.jsonl
+├── judge_result/<model>/<subtype>.jsonl
+└── statistics/<model>/
+    ├── <subtype>.jsonl
+    └── summary_report.json
+```
 
 - `benchmark/<subtype>/`: downloaded JSONL records and images;
-- `infer_result/<model>/`: one JSONL file per subtype;
-- `eval_result/<model>/`: per-sample judge results;
-- `stats/<model>/`: the aggregated main metrics and reports.
+- `inference/<model>/`: normalized model responses, one JSONL per subtype;
+- `judge_result/<model>/`: per-sample judge results;
+- `statistics/<model>/`: development-format per-sample statistics and
+  `summary_report.json`.
 
 Use `--test --test-num N` and `--subtypes <name> ...` for a no-surprise small
 run before processing the full benchmark. Existing successful records are

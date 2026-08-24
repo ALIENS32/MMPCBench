@@ -13,6 +13,7 @@ from typing import Any
 
 from .config import load_config
 from .data import load_jsonl
+from .paths import judge_result_root, statistics_root
 
 LOGGER = logging.getLogger(__name__)
 DEFAULT_JUDGES = ["gpt-5.1", "gemini-3-pro-preview", "claude-sonnet-4-20250514"]
@@ -169,8 +170,8 @@ def process_subtype(
     data_root: Path,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], dict[str, Any], dict[str, int]] | None:
     """Process one eval JSONL and write its development-format stats JSONL."""
-    input_file = data_root / "eval_result" / model_name / f"{subtype}.jsonl"
-    output_dir = data_root / "stats" / model_name
+    input_file = judge_result_root(data_root, model_name) / f"{subtype}.jsonl"
+    output_dir = statistics_root(data_root, model_name)
     output_file = output_dir / f"{subtype}.jsonl"
     output_dir.mkdir(parents=True, exist_ok=True)
     if not input_file.exists():
@@ -313,7 +314,7 @@ def aggregate_model(config: dict[str, Any], model_name: str) -> dict[str, Any]:
         "sample_count": len(overall_answer["m1_all"]),
     }
     report = {"model_name": model_name, "overall_stats": overall_stats, "subtype_stats": subtype_stats, "category_stats": category_results, "raw_kappa_data": overall_answer["kappa"]}
-    output_dir = data_root / "stats" / model_name
+    output_dir = statistics_root(data_root, model_name)
     output_dir.mkdir(parents=True, exist_ok=True)
     with (output_dir / "summary_report.json").open("w", encoding="utf-8") as handle:
         json.dump(report, handle, ensure_ascii=False, indent=2)
@@ -322,7 +323,7 @@ def aggregate_model(config: dict[str, Any], model_name: str) -> dict[str, Any]:
 
 def calculate_global_kappa(config: dict[str, Any]) -> dict[str, float]:
     """Calculate global judge agreement from development-format reports."""
-    stats_dir = Path(config["data_root"]) / "stats"
+    stats_dir = statistics_root(config["data_root"])
     data = {"m1": [], "m2": [], "m3": []}
     for report_file in stats_dir.glob("*/summary_report.json"):
         if report_file.parent.name == "comparison":
@@ -345,8 +346,11 @@ def main() -> None:
     parser.add_argument("--config", default="configs/config.yaml")
     parser.add_argument("--stats-object", "--stats_object", "--eval-object", dest="stats_object")
     parser.add_argument("--calculate-avg-kappa", "--calculate_avg_kappa", action="store_true")
+    parser.add_argument("--subtypes", nargs="+", help="Only aggregate selected benchmark subtypes")
     args = parser.parse_args()
     config = load_config(args.config, require_credentials=False)
+    if args.subtypes:
+        config["SUBTYPE_NAME_LIST"] = args.subtypes
     if args.calculate_avg_kappa:
         print(json.dumps(calculate_global_kappa(config), ensure_ascii=False, indent=2))
         return

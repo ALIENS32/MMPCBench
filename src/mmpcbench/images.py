@@ -42,8 +42,8 @@ def build_content_list(
             data_url = image_path
         else:
             candidate = (Path(data_root) / "benchmark" / subtype / image_path).resolve()
-            benchmark_root = (Path(data_root) / "benchmark" / subtype).resolve()
-            if benchmark_root not in candidate.parents:
+            benchmark_dir = (Path(data_root) / "benchmark" / subtype).resolve()
+            if benchmark_dir not in candidate.parents:
                 raise ValueError(f"Image path escapes benchmark directory: {image_path}")
             data_url = image_path_to_data_url(candidate)
         content.append({"type": "image_url", "image_url": {"url": data_url}})

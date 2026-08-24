@@ -24,7 +24,12 @@ DEFAULT_SUBTYPES = [
 PLACEHOLDERS = {"", "REPLACE_WITH_YOUR_API_KEY", "YOUR_API_KEY", "CHANGE_ME"}
 
 
-def load_config(path: str | Path, *, require_credentials: bool = True) -> dict[str, Any]:
+def load_config(
+    path: str | Path,
+    *,
+    require_credentials: bool = True,
+    required_judges: list[int] | None = None,
+) -> dict[str, Any]:
     """Load, normalize, and validate a YAML configuration file."""
     config_path = Path(path).expanduser().resolve()
     with config_path.open("r", encoding="utf-8") as handle:
@@ -32,16 +37,26 @@ def load_config(path: str | Path, *, require_credentials: bool = True) -> dict[s
     if not isinstance(config, dict):
         raise ValueError("Configuration root must be a YAML mapping")
     config["_config_path"] = str(config_path)
-    data_root = Path(str(config.get("data_root", "./data"))).expanduser()
-    if not data_root.is_absolute():
-        data_root = config_path.parent.parent / data_root
-    config["data_root"] = str(data_root.resolve())
+    # ``data_root`` was the original setting. Keep it as a fallback while
+    # making the repository-level outputs directory the formal default.
+    output_value = config.get("output_root", config.get("data_root", "./outputs"))
+    output_root = Path(str(output_value)).expanduser()
+    if not output_root.is_absolute():
+        output_root = config_path.parent.parent / output_root
+    output_root = output_root.resolve()
+    config["output_root"] = str(output_root)
+    config["data_root"] = str(output_root)  # compatibility alias for callers
     config.setdefault("SUBTYPE_NAME_LIST", DEFAULT_SUBTYPES)
-    validate_config(config, require_credentials=require_credentials)
+    validate_config(config, require_credentials=require_credentials, required_judges=required_judges)
     return config
 
 
-def validate_config(config: dict[str, Any], *, require_credentials: bool = True) -> None:
+def validate_config(
+    config: dict[str, Any],
+    *,
+    require_credentials: bool = True,
+    required_judges: list[int] | None = None,
+) -> None:
     """Validate the fields required by download, inference, and evaluation."""
     if not config.get("SUBTYPE_NAME_LIST"):
         raise ValueError("SUBTYPE_NAME_LIST must contain at least one subtype")
@@ -50,7 +65,9 @@ def validate_config(config: dict[str, Any], *, require_credentials: bool = True)
         for name, item in infer.items():
             _validate_endpoint(item, f"infer.{name}")
         evaluation = config.get("eval", {})
-        for name in ("judge_1", "judge_2", "judge_3"):
+        judge_numbers = required_judges if required_judges is not None else [1, 2, 3]
+        for index in judge_numbers:
+            name = f"judge_{index}"
             if name not in evaluation:
                 raise ValueError(f"Missing eval.{name} configuration")
             _validate_endpoint(evaluation[name], f"eval.{name}")

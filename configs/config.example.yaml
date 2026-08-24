@@ -1,4 +1,4 @@
-data_root: "./data"
+output_root: "./outputs"
 dataset:
   repo_id: "ALIENS232/MM-Premise-Critique"
   split: "train"

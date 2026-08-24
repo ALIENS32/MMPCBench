@@ -16,6 +16,7 @@ from .config import load_config
 from .data import benchmark_file, load_jsonl
 from .images import build_content_list
 from .llm import RelayClient
+from .paths import inference_root, judge_result_root
 
 METRICS = ("metric_1", "metric_2", "metric_3")
 
@@ -32,7 +33,7 @@ class JudgeRunner:
         self.judge_model = self.eval_config["eval_model"]
         self.client = RelayClient(self.eval_config)
         self.data_root = Path(config["data_root"])
-        self.output_root = self.data_root / "eval_result" / eval_object
+        self.output_root = judge_result_root(self.data_root, eval_object)
         self.output_root.mkdir(parents=True, exist_ok=True)
         self.lock = threading.Lock()
 
@@ -42,7 +43,7 @@ class JudgeRunner:
             self._run_subtype(subtype, workers, test_num)
 
     def _run_subtype(self, subtype: str, workers: int, test_num: int | None) -> None:
-        infer_file = self.data_root / "infer_result" / self.eval_object / f"{subtype}.jsonl"
+        infer_file = inference_root(self.data_root, self.eval_object) / f"{subtype}.jsonl"
         if not infer_file.exists():
             print(f"Skipping {subtype}: inference file does not exist")
             return
@@ -178,8 +179,8 @@ def main() -> None:
     parser.add_argument("--test-num", type=int, default=5)
     parser.add_argument("--subtypes", nargs="+")
     args = parser.parse_args()
-    config = load_config(args.config)
     judges = [1, 2, 3] if args.judge == "all" else [int(args.judge)]
+    config = load_config(args.config, required_judges=judges)
     for judge in judges:
         JudgeRunner(config, args.eval_object, judge, args.evaluate_thinking).run(
             args.subtypes or config["SUBTYPE_NAME_LIST"],

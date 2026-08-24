@@ -15,6 +15,7 @@ from .config import get_infer_config, load_config
 from .data import benchmark_file, load_jsonl
 from .images import build_content_list
 from .llm import RelayClient
+from .paths import inference_root
 
 
 class InferenceRunner:
@@ -26,7 +27,7 @@ class InferenceRunner:
         self.settings = get_infer_config(config, model_name)
         self.client = RelayClient(self.settings)
         self.data_root = Path(config["data_root"])
-        self.output_root = self.data_root / "infer_result" / model_name
+        self.output_root = inference_root(self.data_root, model_name)
         self.output_root.mkdir(parents=True, exist_ok=True)
         self.lock = threading.Lock()
 
@@ -141,7 +142,7 @@ def main() -> None:
     parser.add_argument("--test-num", type=int, default=5)
     parser.add_argument("--retry-all", action="store_true")
     args = parser.parse_args()
-    config = load_config(args.config)
+    config = load_config(args.config, required_judges=[])
     runner = InferenceRunner(config, args.model_name)
     runner.run(
         args.subtypes or config["SUBTYPE_NAME_LIST"],
