@@ -1,0 +1,57 @@
+output_root: "./outputs"
+dataset:
+  repo_id: "ALIENS232/MM-Premise-Critique"
+  split: "train"
+
+SUBTYPE_NAME_LIST:
+  - ambiguity
+  - unclear_intent
+  - cross_image_contradiction
+  - internal_text_contradiction
+  - text_image_contradiction
+  - missing_visual_premise_light
+  - missing_visual_premise_medium
+  - missing_visual_premise_servere
+  - missing_visual_premise_completely
+  - missing_textual_premise_completely
+  - text_image_mismatch
+  - beyond_ability
+
+normal_sys_prompt: "You are an helpful assistant."
+
+infer:
+  qwen3-vl-8b-instruct:
+    api_type: "openai"
+    model_name: "qwen3-vl-8b-instruct"
+    base_url: "https://your-relay.example/v1"
+    api_key: "REPLACE_WITH_YOUR_API_KEY"
+    workers: 10
+    batch_size: 10
+    temperature: 0.7
+    presence_penalty: 1.5
+    max_tokens: 16384
+    thinking_enabled: false
+    stream: true
+    max_retries: 3
+    timeout: 600
+    system_prompt: "normal_sys_prompt"
+
+eval:
+  batch_size: 3
+  judge_1:
+    eval_model: "gpt-5.1"
+    base_url: "https://your-relay.example/v1"
+    api_key: "REPLACE_WITH_YOUR_API_KEY"
+    temperature: 0.0
+  judge_2:
+    eval_model: "gemini-3-pro-preview"
+    base_url: "https://your-relay.example/v1"
+    api_key: "REPLACE_WITH_YOUR_API_KEY"
+    temperature: 0.0
+  judge_3:
+    eval_model: "claude-sonnet-4-20250514"
+    base_url: "https://your-relay.example/v1"
+    api_key: "REPLACE_WITH_YOUR_API_KEY"
+    temperature: 0.0
+  answer: [metric_1, metric_2, metric_3]
+  thinking_content: [metric_1, metric_2, metric_3]

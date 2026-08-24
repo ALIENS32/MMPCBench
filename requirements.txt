@@ -1,0 +1,7 @@
+datasets>=3.0
+huggingface-hub>=0.25
+openai>=1.50
+Pillow>=10.0
+PyYAML>=6.0
+tqdm>=4.66
+pytest>=8.0
