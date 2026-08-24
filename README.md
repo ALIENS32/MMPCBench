@@ -1,7 +1,7 @@
 # MMPCBench
 
 <p align="center">
-  <img src="/home/lijinzhe/MMPCBench/docs/figures/robot.png" alt="robot" />
+  <img src="./docs/figures/robot.png" alt="robot" />
 </p>
 
 **MMPCBench** is a multimodal benchmark and a reproducible evaluation pipeline
@@ -238,14 +238,14 @@ All generated artifacts live under one configurable root. The default layout is:
 
 ```text
 outputs/
-├── benchmark/<subtype>/
-│   ├── benchmark_<subtype>.jsonl
-│   └── images/
-├── inference/<model>/<subtype>.jsonl
-├── judge_result/<model>/<subtype>.jsonl
-└── statistics/<model>/
-    ├── <subtype>.jsonl
-    └── summary_report.json
+|-- benchmark/<subtype>/
+|   |-- benchmark_<subtype>.jsonl
+|   `-- images/
+|-- inference/<model>/<subtype>.jsonl
+|-- judge_result/<model>/<subtype>.jsonl
+`-- statistics/<model>/
+    |-- <subtype>.jsonl
+    `-- summary_report.json
 ```
 
 Inference records contain `id`, `answer`, `thinking_content`, `usage`, and
